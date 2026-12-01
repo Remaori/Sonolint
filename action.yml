@@ -3,7 +3,7 @@ description: Runs your compiled VST3 like a DAW would, measures how it sounds an
 author: Remaori
 branding:
   icon: activity
-  color: blue
+  color: black
 
 inputs:
   plugin:
