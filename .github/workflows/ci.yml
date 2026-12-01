@@ -78,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo Remaori/Heft --pattern '*.zip' --dir heft
+          gh release download --repo Remaori/Heft --pattern '*Windows-x64.zip' --dir heft
           Expand-Archive -Path heft/*.zip -DestinationPath heft
           & ./build/sonolint-cli_artefacts/Release/sonolint.exe list-params --plugin heft/Heft.vst3
 
