@@ -5,6 +5,10 @@ the text of its release on GitHub, so it's written for people who use the tool.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.1
+
 - **The comment says how to accept a change of sound:** when something moved, the
   report ends with the commands that make a new baseline from the branch, with the
   workflow, the branch and the artifact filled in. A new input, `baseline-workflow`,
