@@ -288,8 +288,8 @@ jobs:
               if (-not $report.Contains($part)) { throw "report.md lacks '$part':`n$report" }
           }
 
-  # The Action as people use it: a published release, downloaded, checked against its
-  # checksum and its attestation, and run.
+  # The Action as people use it: v0 resolved to the newest published release, downloaded,
+  # checked against its checksum and its attestation, and run.
   self-test-release:
     name: Action self-test with a published release (${{ matrix.os }})
     needs: [windows, macos]
@@ -320,7 +320,7 @@ jobs:
         id: run
         uses: ./
         with:
-          version: v0.1.0-rc.4
+          version: v0
           id: release-${{ runner.os }}
           comment: 'false'
           plugin: self-test/tests/fixtures/SonolintFixture_artefacts/Release/VST3/SonolintFixture.vst3
