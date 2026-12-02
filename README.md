@@ -3,22 +3,21 @@
 **pluginval tells you your plugin won't crash. Sonolint tells you it still sounds the same.**
 
 [![CI](https://github.com/Remaori/Sonolint/actions/workflows/ci.yml/badge.svg)](https://github.com/Remaori/Sonolint/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Remaori/Sonolint?include_prereleases)](https://github.com/Remaori/Sonolint/releases)
+[![Release](https://img.shields.io/github/v/release/Remaori/Sonolint)](https://github.com/Remaori/Sonolint/releases)
 [![License](https://img.shields.io/github/license/Remaori/Sonolint)](LICENSE)
 
 Sonolint runs your compiled VST3 like a DAW would, measures how it sounds and flags
 changes in every pull request. Despite the name, it doesn't read your code: it renders
 audio and measures it.
 
-![Sonolint's report: one value regressed and five changed, the worst first](docs/images/html-report.png)
+![Sonolint's comment on a pull request: three values regressed and five changed, the worst first](docs/images/pr-comment.png)
 
-*What Sonolint says of [Heft](https://github.com/Remaori/Heft), a compressor and
-saturator, with its oversampling lowered from 4x to 2x. Halving oversampling cut CPU by
-25% (median of 5 runs on an M-series Mac), and Sonolint caught +28 dB of aliasing.*
+*What Sonolint says on [a pull request](https://github.com/Remaori/Heft/pull/4) to
+[Heft](https://github.com/Remaori/Heft), a compressor and saturator, that lowers its
+oversampling from 4x to 2x. Halving oversampling cut CPU by 25% (median of 5 runs of
+Heft 0.5 on an M-series Mac), and Sonolint caught +28 dB of aliasing.*
 
 ## Quick start
-
-Until v0.1.0 is out, use `@v0.1.0-rc.3` where the documentation says `@v0`.
 
 1. **Say what to test** in a `sonolint.yml` at the root of your repository: signals,
    parameter values and the metrics to measure, with optional fixed limits
@@ -56,7 +55,7 @@ Until v0.1.0 is out, use `@v0.1.0-rc.3` where the documentation says `@v0`.
            with:
              name: MyPlugin-VST3
              path: build/vst3
-         - uses: Remaori/Sonolint@v0.1.0-rc.3
+         - uses: Remaori/Sonolint@v0
            with:
              plugin: build/vst3/MyPlugin.vst3
    ```
@@ -98,30 +97,28 @@ plugin is stable and follows the format, and frameworks such as
 
 ## The HTML report
 
-The table at the top of this page opens `report.html`. Below it, each scenario has its
-values against the baseline and charts of the frequency response and the harmonics, with
-what passed folded. It is one file that opens without internet, in light and dark, and
-comes in the artifact of every run with `results.json` and `junit.xml`.
+`report.html` opens with what didn't pass, the same list as the comment:
+
+![The table at the top of report.html, with the same eight values as the comment](docs/images/html-report.png)
+
+Below it, each scenario has its values against the baseline and charts of the frequency
+response and the harmonics, with what passed folded. It is one file that opens without
+internet, in light and dark, and comes in the artifact of every run with `results.json`
+and `junit.xml`.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  CLI[sonolint-cli] --> Runner
-  subgraph core[sonolint-core: no JUCE]
-    Config --> Runner
-    Runner --> Signals
-    Runner --> Metrics
-    Runner --> Compare
-    Compare --> Results
-  end
-  Runner -- Renderer interface --> Host[sonolint-host: JUCE]
-  Host --> VST3[(plugin.vst3)]
-```
+Sonolint is three parts:
 
-The core reads the config, makes the signals, measures and compares, and never
-touches JUCE, so it is tested in a fraction of a second with a fake renderer. The host
-loads the VST3 with JUCE and renders each scenario on a fresh instance of the plugin.
+- `sonolint-core` reads `sonolint.yml`, makes the test signals, measures what comes
+  back, compares it with the baseline and writes the reports. It never touches JUCE.
+- `sonolint-host` loads the VST3 with JUCE and renders each scenario on a fresh
+  instance of the plugin, block by block, as a DAW would.
+- `sonolint-cli` is the `sonolint` executable: it reads the arguments, joins the other
+  two and sets the exit code.
+
+The core knows the plugin only through one interface, `Renderer`. The host implements
+it with JUCE; the core's tests use a fake one and run in a fraction of a second.
 More in [ARCHITECTURE.md](docs/ARCHITECTURE.md) and the decision records in
 [docs/adr](docs/adr).
 
